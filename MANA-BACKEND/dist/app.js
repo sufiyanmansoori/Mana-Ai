@@ -53,6 +53,14 @@ export function createApp(dependencies) {
     const service = dependencies.chatService ?? new ChatService(config, repository, completionProvider);
     const app = express();
     app.disable('x-powered-by');
+    // ✅ NEW: Root Route Added Here
+    app.get('/', (_request, response) => {
+        response.status(200).json({
+            message: 'Mana AI Backend is Live! 🚀',
+            status: 'Active',
+            docs: 'Visit /health/live for status or /v1/* for APIs'
+        });
+    });
     app.use(helmet({
         contentSecurityPolicy: config.helmetConfig?.contentSecurityPolicy ?? true,
         crossOriginResourcePolicy: { policy: 'cross-origin' },
