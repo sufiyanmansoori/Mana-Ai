@@ -74,6 +74,15 @@ export function createApp(dependencies: AppDependencies): Express {
 
   app.disable('x-powered-by');
 
+  // ✅ NEW: Root Route Added Here
+  app.get('/', (_request, response) => {
+    response.status(200).json({
+      message: 'Mana AI Backend is Live! 🚀',
+      status: 'Active',
+      docs: 'Visit /health/live for status or /v1/* for APIs'
+    });
+  });
+
   app.use(helmet({
     contentSecurityPolicy: config.helmetConfig?.contentSecurityPolicy ?? true,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -115,10 +124,12 @@ export function createApp(dependencies: AppDependencies): Express {
       storageConfig: config.integrationsConfig.storage,
     }));
   }
+
   app.use('/v1/chat/completions', express.json({
     limit: '12mb',
     strict: true,
   }));
+
   app.use(express.json({
     limit: config.securityConfig?.jsonLimitBytes ?? 1_048_576,
     strict: true,
@@ -161,12 +172,14 @@ export function createApp(dependencies: AppDependencies): Express {
     verifier,
     repository: new PreferencesRepository(pool),
   }));
+
   if (searchHistoryRepository) {
     app.use('/v1', createSearchHistoryRouter({
       verifier,
       repository: searchHistoryRepository,
     }));
   }
+
   const webSearchConfig = config.integrationsConfig?.webSearch;
   app.use('/v1', createAiToolsRouter({
     config,
@@ -182,6 +195,7 @@ export function createApp(dependencies: AppDependencies): Express {
         }
       : {}),
   }));
+
   if (config.integrationsConfig) {
     app.use('/v1', createGmailRouter({
       verifier,
@@ -195,6 +209,7 @@ export function createApp(dependencies: AppDependencies): Express {
         : {}),
     }));
   }
+
   app.use('/v1', createChatRouter({
     config,
     verifier,
